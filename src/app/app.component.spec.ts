@@ -1,5 +1,7 @@
+import { importProvidersFrom } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { AppComponent } from './app.component';
 
@@ -7,7 +9,11 @@ describe('AppComponent', () => {
   it('should create the app', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        // OfflineService necesita el Storage de @ionic/storage
+        importProvidersFrom(IonicStorageModule.forRoot()),
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);

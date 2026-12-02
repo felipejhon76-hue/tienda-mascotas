@@ -1,0 +1,19 @@
+warning: in the working copy of 'angular.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/app.component.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/app.component.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/app.component.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/app.routes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/carrito/carrito.page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/finalizar/finalizar.page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/services/tienda.service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.ts', LF will be replaced by CRLF the next time Git touches it
+ angular.json                        |   5 [32m+[m[31m-[m
+ package.json                        |   2 [32m+[m
+ src/app/app.component.html          |  90 [32m++++++++++++++++++++++++++++++[m[31m-[m
+ src/app/app.component.spec.ts       |   8 [32m++[m[31m-[m
+ src/app/app.component.ts            |  79 [32m++++++++++++++++++++++++[m[31m---[m
+ src/app/app.routes.ts               |  21 [32m++++++++[m
+ src/app/finalizar/finalizar.page.ts | 105 [32m++++++++++++++++++++++++++++++++[m[31m----[m
+ src/main.ts                         |   4 [32m++[m
+ 8 files changed, 295 insertions(+), 19 deletions(-)

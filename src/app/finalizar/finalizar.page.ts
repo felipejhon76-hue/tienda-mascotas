@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -24,11 +24,15 @@ import {
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
-import { arrowBackOutline } from 'ionicons/icons';
+import { arrowBackOutline, cloudOfflineOutline } from 'ionicons/icons';
 
 import {
   TiendaService
 } from '../services/tienda.service';
+
+import { CuentaService, LineaPedido } from '../services/cuenta.service';
+import { NetworkService } from '../services/network.service';
+import { OfflineService } from '../services/offline.service';
 
 @Component({
   selector: 'app-finalizar',
@@ -87,11 +91,23 @@ import {
               {{ nombreConfirmado }}.
             </p>
 
-            <p>
-              Tu pedido de prueba se ha
-              registrado correctamente
-              en esta sesión.
-            </p>
+            @if (guardadoSinConexion) {
+
+              <p class="texto-offline">
+                Estas sin conexion, tus datos se guardaran localmente.
+                Tu pedido se enviara automaticamente
+                cuando vuelva el internet.
+              </p>
+
+            } @else {
+
+              <p>
+                Tu pedido de prueba se ha
+                registrado correctamente
+                en esta sesión.
+              </p>
+
+            }
 
             <h2>
               Total: RD$ {{ totalConfirmado }}
@@ -223,8 +239,20 @@ import {
 
         }
 
+        <!-- AVISO MODO OFFLINE -->
+
+        @if (!red.enLinea()) {
+
+          <p class="mensaje-offline">
+            <ion-icon name="cloud-offline-outline"></ion-icon>
+            Estas sin conexion, tus datos se guardaran localmente.
+          </p>
+
+        }
+
         <ion-button
           expand="block"
+          [disabled]="guardando"
           (click)="confirmarPedido()">
 
           Confirmar pedido
@@ -340,6 +368,22 @@ import {
       padding: 10px;
     }
 
+    .mensaje-offline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff3cd;
+      color: #664d03;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: bold;
+    }
+
+    .texto-offline {
+      color: #664d03 !important;
+      font-weight: bold;
+    }
+
     .aviso {
       color: #59666b;
       font-size: 13px;
@@ -382,11 +426,26 @@ export class FinalizarPage {
   nombreConfirmado = '';
   totalConfirmado = 0;
 
-  constructor(public tienda: TiendaService) {
-    addIcons({ arrowBackOutline });
+  // true si el pedido se guardó en el teléfono por no haber internet
+  guardadoSinConexion = false;
+  guardando = false;
+
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  constructor(
+    public tienda: TiendaService,
+    public red: NetworkService,
+    private cuenta: CuentaService,
+    private offline: OfflineService
+  ) {
+    addIcons({ arrowBackOutline, cloudOfflineOutline });
   }
 
-  confirmarPedido() {
+  async confirmarPedido() {
+    if (this.guardando) {
+      return;
+    }
+
     this.error = '';
 
     if (this.nombre.trim().length < 2) {
@@ -411,10 +470,36 @@ export class FinalizarPage {
       return;
     }
 
+    this.guardando = true;
+
     this.nombreConfirmado = this.nombre.trim();
     this.totalConfirmado = this.tienda.totalCarrito;
 
+    // Armo las líneas del pedido a partir del carrito
+    const lineas: LineaPedido[] = this.tienda.carrito.map(item => ({
+      productoId: item.id,
+      nombre: item.nombre,
+      cantidad: item.cantidad,
+      precio: item.precio
+    }));
+
+    const direccion = this.direccion.trim();
+
+    if (this.red.enLinea()) {
+      // CON INTERNET: el pedido se registra de inmediato
+      this.cuenta.registrarPedido(direccion, lineas);
+      this.guardadoSinConexion = false;
+    } else {
+      // SIN INTERNET: se guarda en el teléfono (@ionic/storage) y se envía al reconectar
+      await this.offline.guardarPedido(direccion, lineas);
+      this.guardadoSinConexion = true;
+    }
+
     this.tienda.carrito = [];
     this.pedidoConfirmado = true;
+    this.guardando = false;
+
+    // Hubo un await: aviso a Angular (la app no usa zone.js)
+    this.cdr.markForCheck();
   }
 }

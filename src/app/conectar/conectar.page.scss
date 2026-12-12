@@ -1,0 +1,207 @@
+/* MISMOS COLORES DEL RESTO DE LA APP */
+
+ion-toolbar {
+  --background: #1f8a8a;
+  --color: #fff;
+}
+
+ion-content {
+  --background: #f5f7f8;
+  --color: #20292c;
+}
+
+ion-button:not([fill]) {
+  --background: #1f8a8a;
+}
+
+.titulo {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 20px 0 6px;
+}
+
+.instruccion,
+.vacio,
+.soporte {
+  color: #59666b;
+  font-size: 14px;
+}
+
+.subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: bold;
+  margin: 22px 0 8px;
+}
+
+.tarjeta {
+  margin: 12px 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --background: #fff;
+}
+
+.demo ion-icon,
+ion-card-title ion-icon {
+  color: #1f8a8a;
+}
+
+ion-segment {
+  margin: 14px 0;
+}
+
+.boton-principal {
+  margin: 14px 0;
+  height: 48px;
+}
+
+/* AVISOS */
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e2f3f1;
+  font-size: 14px;
+}
+
+.aviso.error {
+  background: #fde8e8;
+  color: #a12626;
+}
+
+.aviso.ok {
+  background: #e3f6e8;
+  color: #1d7a3a;
+}
+
+/* COLLAR CONECTADO */
+
+.metricas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.metrica {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e2f3f1;
+  color: #1f7777;
+}
+
+.metrica ion-icon {
+  font-size: 26px;
+}
+
+.metrica strong {
+  font-size: 26px;
+}
+
+.metrica span {
+  font-size: 12px;
+}
+
+.metrica.pulso {
+  background: #fdeaea;
+  color: #c0392b;
+}
+
+.metrica.pulso ion-icon {
+  animation: latido 1s infinite;
+}
+
+.botones {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.recibido {
+  color: #1f8a8a;
+}
+
+/* SEÑAL BLUETOOTH: 4 BARRAS */
+
+.senal {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+}
+
+.senal i {
+  width: 4px;
+  background: #cfd8da;
+  border-radius: 1px;
+}
+
+@for $i from 1 through 4 {
+  .senal i:nth-child(#{$i}) {
+    height: #{$i * 5}px;
+  }
+
+  .senal[data-barras='#{$i}'] i:nth-child(-n + #{$i}) {
+    background: #1f8a8a;
+  }
+}
+
+/* ESPERANDO ETIQUETA NFC */
+
+.esperando {
+  text-align: center;
+  padding: 26px 10px;
+}
+
+.ondas {
+  margin: 0 auto 12px;
+  width: 90px;
+  height: 90px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e2f3f1;
+  animation: onda 1.4s infinite;
+}
+
+.ondas ion-icon {
+  font-size: 44px;
+  color: #1f8a8a;
+}
+
+/* REGISTRO */
+
+.registro p {
+  font-size: 12px;
+}
+
+.origen {
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #1f8a8a;
+}
+
+@keyframes latido {
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes onda {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 138, 138, 0.45);
+  }
+
+  100% {
+    box-shadow: 0 0 0 22px rgba(31, 138, 138, 0);
+  }
+}

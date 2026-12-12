@@ -1,0 +1,351 @@
+<ion-header>
+  <ion-toolbar>
+
+    <!-- MENU LATERAL -->
+
+    <ion-buttons slot="start">
+      <ion-menu-button menu="menu-principal"></ion-menu-button>
+    </ion-buttons>
+
+    <ion-title>Conectar dispositivos</ion-title>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- TITULO -->
+
+  <h2 class="titulo">Collar y placa inteligentes</h2>
+
+  <p class="instruccion">
+    Conecta el collar de tu mascota por Bluetooth o lee y graba su placa NFC.
+  </p>
+
+  <!-- MODO DEMOSTRACION -->
+
+  <ion-item class="tarjeta demo" lines="none">
+    <ion-icon name="flask-outline" slot="start"></ion-icon>
+    <ion-toggle
+      [checked]="actividad.modoDemo()"
+      (ionChange)="cambiarModoDemo($event.detail.checked)">
+      <ion-label class="ion-text-wrap">
+        Modo demostración
+        <p>Simula el collar y la placa si no tienes el hardware.</p>
+      </ion-label>
+    </ion-toggle>
+  </ion-item>
+
+  <!-- PESTAÑAS -->
+
+  <ion-segment
+    [value]="seccion()"
+    (ionChange)="cambiarSeccion($event.detail.value)">
+
+    <ion-segment-button value="bluetooth">
+      <ion-icon name="bluetooth-outline"></ion-icon>
+      <ion-label>Bluetooth</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button value="nfc">
+      <ion-icon name="radio-outline"></ion-icon>
+      <ion-label>NFC</ion-label>
+    </ion-segment-button>
+
+  </ion-segment>
+
+  <!-- ================= BLUETOOTH ================= -->
+
+  @if (seccion() === 'bluetooth') {
+
+    @if (ble.error()) {
+      <p class="aviso error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        {{ ble.error() }}
+      </p>
+    }
+
+    @if (ble.conectado(); as collar) {
+
+      <!-- COLLAR CONECTADO -->
+
+      <ion-card class="tarjeta">
+        <ion-card-header>
+          <ion-card-subtitle>Conectado</ion-card-subtitle>
+          <ion-card-title>{{ collar.nombre }}</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+
+          <div class="metricas">
+
+            <div class="metrica">
+              <ion-icon name="battery-half-outline"></ion-icon>
+              <strong>{{ ble.bateria() !== null ? ble.bateria() + ' %' : '--' }}</strong>
+              <span>Batería</span>
+              @if (ble.bateria() !== null) {
+                <ion-progress-bar [value]="(ble.bateria() ?? 0) / 100"></ion-progress-bar>
+              }
+            </div>
+
+            <div class="metrica pulso">
+              <ion-icon name="heart-outline"></ion-icon>
+              <strong>{{ ble.pulso() ?? '--' }}</strong>
+              <span>Pulso (lpm)</span>
+            </div>
+
+          </div>
+
+          <!-- ENVIAR PERFIL -->
+
+          @if (ble.tieneUart()) {
+            <ion-item class="campo" lines="none">
+              <ion-select
+                label="Mascota"
+                interface="popover"
+                [value]="mascotaId()"
+                (ionChange)="elegirMascota($event.detail.value)">
+                @for (m of cuenta.mascotas(); track m.id) {
+                  <ion-select-option [value]="m.id">{{ m.nombre }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+
+            <ion-button expand="block" (click)="enviarPerfil()" [disabled]="!mascota()">
+              <ion-icon slot="start" name="send-outline"></ion-icon>
+              Enviar perfil al collar
+            </ion-button>
+          } @else {
+            <ion-note>Este dispositivo no tiene canal de datos (Nordic UART).</ion-note>
+          }
+
+          <div class="botones">
+            <ion-button fill="outline" size="small" (click)="ble.leerBateria()">
+              <ion-icon slot="start" name="refresh-outline"></ion-icon>
+              Batería
+            </ion-button>
+            <ion-button fill="outline" size="small" color="danger" (click)="ble.desconectar()">
+              <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+              Desconectar
+            </ion-button>
+          </div>
+
+        </ion-card-content>
+      </ion-card>
+
+      <!-- MENSAJES ENVIADOS / RECIBIDOS -->
+
+      @if (ble.mensajes().length > 0) {
+        <h3 class="subtitulo">Datos intercambiados</h3>
+        <ion-list class="tarjeta">
+          @for (msg of ble.mensajes(); track msg.id) {
+            <ion-item>
+              <ion-icon
+                slot="start"
+                [name]="msg.sentido === 'enviado' ? 'arrow-up-outline' : 'arrow-down-outline'"
+                [class.recibido]="msg.sentido === 'recibido'">
+              </ion-icon>
+              <ion-label class="ion-text-wrap">
+                {{ msg.texto }}
+                <p>{{ msg.sentido === 'enviado' ? 'Enviado' : 'Recibido' }} · {{ msg.hora | date: 'h:mm:ss a' }}</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+    } @else {
+
+      <!-- BUSCAR DISPOSITIVOS -->
+
+      <ion-button
+        expand="block"
+        class="boton-principal"
+        [disabled]="ble.estado() === 'escaneando' || ble.estado() === 'conectando'"
+        (click)="ble.escanear()">
+
+        @if (ble.escaneando()) {
+          <ion-spinner name="dots" slot="start"></ion-spinner>
+          Buscando...
+        } @else {
+          <ion-icon slot="start" name="search-outline"></ion-icon>
+          Buscar collares cercanos
+        }
+
+      </ion-button>
+
+      @if (ble.estado() === 'conectando') {
+        <p class="aviso"><ion-spinner name="crescent"></ion-spinner> Conectando...</p>
+      }
+
+      @if (ble.dispositivos().length > 0) {
+        <ion-list class="tarjeta">
+          @for (d of ble.dispositivos(); track d.id) {
+            <ion-item>
+              <div slot="start" class="senal" [attr.data-barras]="barrasSenal(d)">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <ion-label>
+                <h2>{{ d.nombre }}</h2>
+                <p>{{ d.id }}</p>
+                <p>{{ d.rssi !== null ? d.rssi + ' dBm · ' : '' }}{{ ble.distanciaAproximada(d.rssi) }}</p>
+              </ion-label>
+              <ion-button
+                slot="end"
+                size="small"
+                [disabled]="ble.estado() === 'conectando'"
+                (click)="ble.conectar(d)">
+                Conectar
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      } @else if (!ble.escaneando()) {
+        <p class="vacio">Enciende el collar y toca "Buscar". En Android se pedirá permiso para dispositivos cercanos.</p>
+      }
+
+    }
+
+  }
+
+  <!-- ================= NFC ================= -->
+
+  @if (seccion() === 'nfc') {
+
+    <ion-note class="soporte">{{ textoSoporteNfc() }}{{ actividad.modoDemo() ? ' · simulado' : '' }}</ion-note>
+
+    @if (nfc.error()) {
+      <p class="aviso error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        {{ nfc.error() }}
+      </p>
+    }
+
+    @if (nfc.exito()) {
+      <p class="aviso ok">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        {{ nfc.exito() }}
+      </p>
+    }
+
+    @if (nfc.modo() !== 'inactivo') {
+
+      <!-- ESPERANDO LA ETIQUETA -->
+
+      <div class="esperando">
+        <div class="ondas"><ion-icon name="radio-outline"></ion-icon></div>
+        <h3>{{ nfc.modo() === 'leyendo' ? 'Acerca el teléfono a la placa' : 'Acerca la placa para grabarla' }}</h3>
+        <p>Mantén la placa en la parte trasera del teléfono (menos de 4 cm).</p>
+        <ion-button fill="clear" (click)="nfc.cancelar()">Cancelar</ion-button>
+      </div>
+
+    } @else {
+
+      <!-- LEER -->
+
+      <ion-button expand="block" class="boton-principal" (click)="nfc.leer()">
+        <ion-icon slot="start" name="scan-outline"></ion-icon>
+        Leer placa de una mascota
+      </ion-button>
+
+      @if (nfc.ultimaLectura(); as lectura) {
+        <ion-card class="tarjeta">
+          @if (lectura.placa; as placa) {
+            <ion-card-header>
+              <ion-card-subtitle>Placa NFC · {{ lectura.hora | date: 'h:mm a' }}</ion-card-subtitle>
+              <ion-card-title>
+                <ion-icon name="paw-outline"></ion-icon>
+                {{ placa.n }}
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ placa.e }} · {{ placa.r }} · Vacunas {{ placa.v ? 'al día' : 'pendientes' }}</p>
+              <p>Dueño: <strong>{{ placa.d }}</strong> · {{ placa.t }}</p>
+              <ion-button expand="block" color="success" [href]="enlaceTelefono(placa.t)">
+                <ion-icon slot="start" name="call-outline"></ion-icon>
+                Llamar al dueño
+              </ion-button>
+            </ion-card-content>
+          } @else {
+            <ion-card-header>
+              <ion-card-subtitle>Etiqueta {{ lectura.idEtiqueta }}</ion-card-subtitle>
+              <ion-card-title>No es una placa de mascota</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              @for (t of lectura.textos; track $index) {
+                <p>{{ t }}</p>
+              } @empty {
+                <p>La etiqueta está vacía o usa otro formato.</p>
+              }
+            </ion-card-content>
+          }
+        </ion-card>
+      }
+
+      <!-- GRABAR -->
+
+      <h3 class="subtitulo">Grabar la placa de mi mascota</h3>
+
+      <ion-list class="tarjeta formulario">
+        <ion-item>
+          <ion-select
+            label="Mascota"
+            interface="popover"
+            [value]="mascotaId()"
+            (ionChange)="elegirMascota($event.detail.value)">
+            @for (m of cuenta.mascotas(); track m.id) {
+              <ion-select-option [value]="m.id">{{ m.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Dueño"
+            labelPlacement="stacked"
+            placeholder="Tu nombre"
+            [value]="dueno()"
+            (ionInput)="dueno.set($event.detail.value ?? '')">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Teléfono"
+            labelPlacement="stacked"
+            type="tel"
+            placeholder="809-555-0000"
+            [value]="telefono()"
+            (ionInput)="telefono.set($event.detail.value ?? '')">
+          </ion-input>
+        </ion-item>
+      </ion-list>
+
+      <ion-button expand="block" [disabled]="!puedeGrabar()" (click)="grabarPlaca()">
+        <ion-icon slot="start" name="create-outline"></ion-icon>
+        Grabar en placa NFC
+      </ion-button>
+
+    }
+
+  }
+
+  <!-- REGISTRO DE ACTIVIDAD -->
+
+  @if (actividad.registro().length > 0) {
+    <h3 class="subtitulo">
+      <ion-icon name="list-outline"></ion-icon>
+      Actividad
+      <ion-button fill="clear" size="small" (click)="actividad.limpiar()">Limpiar</ion-button>
+    </h3>
+    <ion-list class="tarjeta registro">
+      @for (a of actividad.registro(); track a.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <p><span class="origen">{{ a.origen }}</span> {{ a.hora | date: 'h:mm:ss a' }}</p>
+            {{ a.texto }}
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+</ion-content>

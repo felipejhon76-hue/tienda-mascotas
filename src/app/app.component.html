@@ -167,6 +167,38 @@
 
           </ion-menu-toggle>
 
+          <!-- SECCION CONECTIVIDAD (Unidad V) -->
+
+          <ion-list-header>
+            <ion-label>Conectividad</ion-label>
+          </ion-list-header>
+
+          <ion-menu-toggle auto-hide="false">
+
+            <ion-item
+              button
+              routerLink="/conectar"
+              routerDirection="root"
+              routerLinkActive="opcion-activa"
+              detail="false">
+
+              <ion-icon
+                name="bluetooth-outline"
+                slot="start">
+              </ion-icon>
+
+              <ion-label>
+                Collar y placa NFC
+              </ion-label>
+
+              @if (ble.conectado()) {
+                <ion-badge slot="end">Conectado</ion-badge>
+              }
+
+            </ion-item>
+
+          </ion-menu-toggle>
+
         </ion-list>
 
       </ion-content>

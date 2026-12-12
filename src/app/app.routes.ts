@@ -50,6 +50,13 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'conectar',
+    loadComponent: () =>
+      import('./conectar/conectar.page').then(
+        m => m.ConectarPage
+      )
+  },
+  {
     path: '**',
     redirectTo: 'home'
   }

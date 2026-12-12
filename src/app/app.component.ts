@@ -29,12 +29,14 @@ import {
   receiptOutline,
   heartOutline,
   cubeOutline,
-  timeOutline
+  timeOutline,
+  bluetoothOutline
 } from 'ionicons/icons';
 
 import { TiendaService } from './services/tienda.service';
 import { CuentaService } from './services/cuenta.service';
 import { OfflineService } from './services/offline.service';
+import { BluetoothService } from './services/bluetooth.service';
 import { NetworkStatusComponent } from './network-status/network-status.component';
 
 @Component({
@@ -165,7 +167,8 @@ export class AppComponent {
     public tienda: TiendaService,
     public cuenta: CuentaService,
     // Se inyecta aquí para que arranque con la app y sincronice al detectar internet
-    public offline: OfflineService
+    public offline: OfflineService,
+    public ble: BluetoothService
   ) {
     addIcons({
       pawOutline,
@@ -173,7 +176,8 @@ export class AppComponent {
       receiptOutline,
       heartOutline,
       cubeOutline,
-      timeOutline
+      timeOutline,
+      bluetoothOutline
     });
   }
 }

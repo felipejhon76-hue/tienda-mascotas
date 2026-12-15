@@ -50,6 +50,10 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'bluetooth',
+    loadComponent: () => import('./bluetooth/bluetooth.page').then((m) => m.BluetoothPage),
+  },
+  {
     path: 'conectar',
     loadComponent: () =>
       import('./conectar/conectar.page').then(

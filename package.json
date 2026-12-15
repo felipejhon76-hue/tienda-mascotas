@@ -4,6 +4,7 @@
   "author": "Ionic Framework",
   "homepage": "https://ionicframework.com/",
   "scripts": {
+    "capacitor:update:after": "node scripts/nfc-android.cjs",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",

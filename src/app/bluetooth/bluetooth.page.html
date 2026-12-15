@@ -1,0 +1,137 @@
+
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Dispositivos Bluetooth</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="encabezado">
+    <h2>Conectividad Bluetooth LE</h2>
+    <p>
+      Busca dispositivos cercanos, conéctate y
+      envía un mensaje mediante Bluetooth Low Energy.
+    </p>
+  </div>
+
+  <!-- Estado de la conexión -->
+
+  <div class="estado">
+    <p>{{ mensaje }}</p>
+
+    <p *ngIf="error" class="error">
+      {{ error }}
+    </p>
+  </div>
+
+  <!-- Buscar dispositivos -->
+
+  <ion-button
+    expand="block"
+    (click)="buscarDispositivos()"
+    [disabled]="buscando || conectando || !!dispositivoConectado">
+    Buscar dispositivos
+  </ion-button>
+
+  <ion-button
+    *ngIf="buscando"
+    expand="block"
+    color="warning"
+    fill="outline"
+    (click)="detenerBusqueda()">
+    Detener búsqueda
+  </ion-button>
+
+  <div *ngIf="buscando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Buscando dispositivos BLE...</p>
+  </div>
+
+  <!-- Lista de dispositivos -->
+
+  <div *ngIf="dispositivos.length > 0">
+    <h3>Dispositivos encontrados</h3>
+
+    <ion-list>
+      <ion-item *ngFor="let dispositivo of dispositivos">
+
+        <ion-label>
+          <h2>
+            {{ dispositivo.name || 'Dispositivo desconocido' }}
+          </h2>
+
+          <p>{{ dispositivo.deviceId }}</p>
+
+          <ion-note
+            *ngIf="dispositivoConectado === dispositivo.deviceId"
+            color="success">
+            Conectado
+          </ion-note>
+        </ion-label>
+
+        <ion-button
+          *ngIf="dispositivoConectado !== dispositivo.deviceId"
+          slot="end"
+          size="small"
+          [disabled]="buscando || conectando || !!dispositivoConectado"
+          (click)="conectar(dispositivo)">
+          Conectar
+        </ion-button>
+
+        <ion-button
+          *ngIf="dispositivoConectado === dispositivo.deviceId"
+          slot="end"
+          size="small"
+          color="danger"
+          [disabled]="enviando"
+          (click)="desconectar()">
+          Desconectar
+        </ion-button>
+
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <!-- Transferencia de datos -->
+
+  <div *ngIf="dispositivoConectado" class="ion-margin-top">
+
+    <h3>Transferencia de datos</h3>
+
+    <p>
+      Mensaje de prueba: Hola desde Tienda
+    </p>
+
+    <ion-button
+      expand="block"
+      color="success"
+      [disabled]="enviando"
+      (click)="enviarMensaje()">
+
+      {{ enviando ? 'Enviando...' : 'Enviar mensaje' }}
+
+    </ion-button>
+
+    <p *ngIf="mensajeEnviado">
+      Mensaje enviado: {{ mensajeEnviado }}
+    </p>
+
+  </div>
+
+  <!-- Información -->
+
+  <div class="informacion">
+    <h3>¿Cómo funciona?</h3>
+
+    <p>
+      Bluetooth Low Energy permite descubrir dispositivos,
+      establecer conexiones y transferir datos mediante
+      servicios y características GATT.
+    </p>
+  </div>
+
+</ion-content>

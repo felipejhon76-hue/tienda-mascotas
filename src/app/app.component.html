@@ -177,6 +177,25 @@
 
             <ion-item
               button
+              routerLink="/bluetooth"
+              routerDirection="root"
+              routerLinkActive="opcion-activa"
+              detail="false">
+
+              <ion-icon
+                name="bluetooth-outline"
+                slot="start">
+              </ion-icon>
+
+              <ion-label>Dispositivos Bluetooth</ion-label>
+
+            </ion-item>
+
+          </ion-menu-toggle>
+          <ion-menu-toggle auto-hide="false">
+
+            <ion-item
+              button
               routerLink="/conectar"
               routerDirection="root"
               routerLinkActive="opcion-activa"

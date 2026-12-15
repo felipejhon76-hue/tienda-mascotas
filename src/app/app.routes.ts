@@ -1,56 +1,41 @@
-
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
     path: '',
     redirectTo: 'home',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'home',
-    loadComponent: () =>
-      import('./home/home.page').then(
-        m => m.HomePage
-      )
+    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'carrito',
-    loadComponent: () =>
-      import('./carrito/carrito.page').then(
-        m => m.CarritoPage
-      )
+    loadComponent: () => import('./carrito/carrito.page').then((m) => m.CarritoPage),
   },
   {
     path: 'finalizar',
-    loadComponent: () =>
-      import('./finalizar/finalizar.page').then(
-        m => m.FinalizarPage
-      )
+    loadComponent: () => import('./finalizar/finalizar.page').then((m) => m.FinalizarPage),
   },
   {
     path: 'mascotas',
-    loadComponent: () =>
-      import('./mascotas/mascotas.page').then(
-        m => m.MascotasPage
-      )
+    loadComponent: () => import('./mascotas/mascotas.page').then((m) => m.MascotasPage),
   },
   {
     path: 'producto/:id',
-    loadComponent: () =>
-      import('./detalle-producto/detalle-producto.page').then(
-        m => m.DetalleProductoPage
-      )
+    loadComponent: () => import('./detalle-producto/detalle-producto.page').then((m) => m.DetalleProductoPage),
   },
   {
     path: 'pedidos',
-    loadComponent: () =>
-      import('./pedidos/pedidos.page').then(
-        m => m.PedidosPage
-      )
+    loadComponent: () => import('./pedidos/pedidos.page').then((m) => m.PedidosPage),
+  },
+  {
+    path: 'bluetooth',
+    loadComponent: () => import('./bluetooth/bluetooth.page').then((m) => m.BluetoothPage),
   },
   {
     path: '**',
-    redirectTo: 'home'
-  }
+    redirectTo: 'home',
+  },
 ];

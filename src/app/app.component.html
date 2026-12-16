@@ -1,11 +1,10 @@
-
 <ion-app>
 
   <ion-split-pane
     contentId="main-content"
     when="lg">
 
-    <!-- MENU LATERAL -->
+    <!-- MENÚ LATERAL -->
 
     <ion-menu
       menuId="menu-principal"
@@ -33,7 +32,7 @@
 
         </div>
 
-        <!-- SECCION TIENDA -->
+        <!-- SECCIÓN TIENDA -->
 
         <ion-list>
 
@@ -55,9 +54,7 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Catálogo
-              </ion-label>
+              <ion-label>Catálogo</ion-label>
 
             </ion-item>
 
@@ -77,12 +74,12 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Mi carrito
-              </ion-label>
+              <ion-label>Mi carrito</ion-label>
 
               @if (tienda.cantidadCarrito > 0) {
-                <ion-badge slot="end">{{ tienda.cantidadCarrito }}</ion-badge>
+                <ion-badge slot="end">
+                  {{ tienda.cantidadCarrito }}
+                </ion-badge>
               }
 
             </ion-item>
@@ -103,15 +100,13 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Finalizar compra
-              </ion-label>
+              <ion-label>Finalizar compra</ion-label>
 
             </ion-item>
 
           </ion-menu-toggle>
 
-          <!-- SECCION MI CUENTA -->
+          <!-- SECCIÓN MI CUENTA -->
 
           <ion-list-header>
             <ion-label>Mi cuenta</ion-label>
@@ -131,11 +126,11 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Mis mascotas
-              </ion-label>
+              <ion-label>Mis mascotas</ion-label>
 
-              <ion-badge slot="end">{{ cuenta.mascotas().length }}</ion-badge>
+              <ion-badge slot="end">
+                {{ cuenta.mascotas().length }}
+              </ion-badge>
 
             </ion-item>
 
@@ -155,19 +150,19 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Mis pedidos
-              </ion-label>
+              <ion-label>Mis pedidos</ion-label>
 
               @if (cuenta.pedidosActivos() > 0) {
-                <ion-badge slot="end">{{ cuenta.pedidosActivos() }} en proceso</ion-badge>
+                <ion-badge slot="end">
+                  {{ cuenta.pedidosActivos() }} en proceso
+                </ion-badge>
               }
 
             </ion-item>
 
           </ion-menu-toggle>
 
-          <!-- SECCION CONECTIVIDAD (Unidad V) -->
+          <!-- SECCIÓN CONECTIVIDAD: UNIDAD V -->
 
           <ion-list-header>
             <ion-label>Conectividad</ion-label>
@@ -192,6 +187,7 @@
             </ion-item>
 
           </ion-menu-toggle>
+
           <ion-menu-toggle auto-hide="false">
 
             <ion-item
@@ -206,9 +202,7 @@
                 slot="start">
               </ion-icon>
 
-              <ion-label>
-                Collar y placa NFC
-              </ion-label>
+              <ion-label>Collar y placa NFC</ion-label>
 
               @if (ble.conectado()) {
                 <ion-badge slot="end">Conectado</ion-badge>
@@ -218,11 +212,34 @@
 
           </ion-menu-toggle>
 
+          <!-- SECCIÓN LOCALIZACIÓN: UNIDAD VI -->
+
+          <ion-list-header>
+            <ion-label>Localización y sensores</ion-label>
+          </ion-list-header>
+
+          <ion-menu-toggle auto-hide="false">
+
+            <ion-item
+              button
+              routerLink="/ubicacion"
+              routerDirection="root"
+              routerLinkActive="opcion-activa"
+              detail="false">
+
+              <ion-label>
+                Ubicación y sensores
+              </ion-label>
+
+            </ion-item>
+
+          </ion-menu-toggle>
+
         </ion-list>
 
       </ion-content>
 
-      <!-- PIE DEL MENU -->
+      <!-- PIE DEL MENÚ -->
 
       <ion-footer class="menu-pie">
 
@@ -237,11 +254,12 @@
           <ion-icon name="time-outline"></ion-icon>
           Atención: lunes a sábado, 8 a. m. a 6 p. m.
         </p>
+
       </ion-footer>
 
     </ion-menu>
 
-    <!-- PANTALLAS DE LA APLICACION -->
+    <!-- PANTALLAS DE LA APLICACIÓN -->
 
     <ion-router-outlet
       id="main-content">
@@ -249,7 +267,7 @@
 
   </ion-split-pane>
 
-  <!-- INDICADOR DE RED: "En linea" / "Sin conexion" (AP4) -->
+  <!-- INDICADOR DE RED: UNIDAD IV -->
 
   <app-network-status></app-network-status>
 

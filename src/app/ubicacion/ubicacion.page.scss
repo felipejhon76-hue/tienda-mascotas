@@ -1,0 +1,93 @@
+/* ==================================
+   COORDENADAS GPS
+   ================================== */
+
+.resultado {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  background: var(--ion-color-light);
+
+  h3 {
+    margin-top: 0;
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+}
+
+/* ==================================
+   MENSAJES Y ESTADOS
+   ================================== */
+
+.mensaje-estado {
+  margin-top: 16px;
+}
+
+.mensaje-error {
+  color: var(--ion-color-danger);
+  font-weight: 500;
+}
+
+.cargando {
+  text-align: center;
+  padding: 16px;
+}
+
+.nota {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  line-height: 1.5;
+}
+
+/* ==================================
+   MAPA LEAFLET + OPENSTREETMAP
+   ================================== */
+
+.seccion-mapa {
+  margin-top: 24px;
+
+  h3 {
+    margin-bottom: 8px;
+  }
+}
+
+.mapa {
+  width: 100%;
+  height: 340px;
+  margin-top: 12px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e5e9ed;
+}
+
+.mapa-pendiente {
+  margin-top: 8px;
+  padding: 8px 0;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+/* ==================================
+   GEOFENCING CON HAVERSINE
+   ================================== */
+
+.botones-radio {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.estado-dentro {
+  color: #18834a;
+  font-weight: bold;
+}
+
+.estado-fuera {
+  color: #d33131;
+  font-weight: bold;
+}

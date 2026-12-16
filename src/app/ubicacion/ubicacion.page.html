@@ -1,0 +1,265 @@
+<ion-header>
+  <ion-toolbar color="primary">
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Ubicación y sensores</ion-title>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- UBICACIÓN GPS -->
+
+  <h2>Mi ubicación actual</h2>
+
+  <p>
+    Consulta tu ubicación real mediante GPS
+    y realiza un seguimiento continuo.
+  </p>
+
+  <ion-button
+    expand="block"
+    [disabled]="obteniendo || rastreando || iniciandoRastreo"
+    (click)="obtenerUbicacion()">
+
+    {{ obteniendo ? 'Obteniendo...' : 'Obtener ubicación' }}
+
+  </ion-button>
+
+  <!-- RASTREO CONTINUO -->
+
+  <div class="ion-margin-top">
+
+    <h3>Rastreo continuo</h3>
+
+    <ion-button
+      *ngIf="!rastreando"
+      expand="block"
+      color="success"
+      [disabled]="iniciandoRastreo || obteniendo"
+      (click)="iniciarRastreo()">
+
+      {{ iniciandoRastreo ? 'Iniciando...' : 'Iniciar rastreo' }}
+
+    </ion-button>
+
+    <ion-button
+      *ngIf="rastreando"
+      expand="block"
+      color="danger"
+      (click)="detenerRastreo()">
+
+      Detener rastreo
+
+    </ion-button>
+
+    <p>
+      <strong>Estado:</strong>
+      {{ rastreando ? 'Activo' :
+         iniciandoRastreo ? 'Iniciando' : 'Detenido' }}
+    </p>
+
+    <p>
+      <strong>Actualizaciones recibidas:</strong>
+      {{ actualizaciones }}
+    </p>
+
+    <p *ngIf="ultimaActualizacion">
+      <strong>Última actualización:</strong>
+      {{ ultimaActualizacion | date:'mediumTime' }}
+    </p>
+
+  </div>
+
+  <!-- CARGA Y MENSAJES -->
+
+  <div
+    *ngIf="obteniendo || iniciandoRastreo"
+    class="cargando">
+
+    <ion-spinner name="crescent"></ion-spinner>
+
+    <p>Consultando el GPS...</p>
+
+  </div>
+
+  <p class="mensaje-estado">
+    {{ mensaje }}
+  </p>
+
+  <p *ngIf="error" class="mensaje-error">
+    {{ error }}
+  </p>
+
+  <!-- COORDENADAS REALES -->
+
+  <div
+    *ngIf="latitud !== null &&
+           longitud !== null &&
+           precision !== null"
+    class="resultado">
+
+    <h3>Coordenadas del dispositivo</h3>
+
+    <p>
+      <strong>Latitud:</strong>
+      {{ latitud | number:'1.6-6' }}
+    </p>
+
+    <p>
+      <strong>Longitud:</strong>
+      {{ longitud | number:'1.6-6' }}
+    </p>
+
+    <p>
+      <strong>Precisión:</strong>
+      {{ precision | number:'1.0-2' }} metros
+    </p>
+
+    <p class="nota">
+      La precisión representa una estimación
+      del margen de error horizontal.
+    </p>
+
+  </div>
+
+  <!-- GEOFENCING CON HAVERSINE -->
+
+  <div class="resultado">
+
+    <h3>Zona de seguridad (Geofencing)</h3>
+
+    <p>
+      Establece tu posición actual como centro
+      de una zona virtual de seguridad.
+    </p>
+
+    <ion-button
+      expand="block"
+      fill="outline"
+      [disabled]="latitud === null || longitud === null"
+      (click)="fijarCentroGeocerca()">
+
+      Fijar centro en mi ubicación
+
+    </ion-button>
+
+    <p>
+      <strong>Radio de seguridad:</strong>
+    </p>
+
+    <div class="botones-radio">
+
+      <ion-button
+        size="small"
+        [fill]="radioGeocerca === 5 ? 'solid' : 'outline'"
+        (click)="cambiarRadioGeocerca(5)">
+        5 m
+      </ion-button>
+
+      <ion-button
+        size="small"
+        [fill]="radioGeocerca === 50 ? 'solid' : 'outline'"
+        (click)="cambiarRadioGeocerca(50)">
+        50 m
+      </ion-button>
+
+      <ion-button
+        size="small"
+        [fill]="radioGeocerca === 100 ? 'solid' : 'outline'"
+        (click)="cambiarRadioGeocerca(100)">
+        100 m
+      </ion-button>
+
+    </div>
+
+    <div *ngIf="centroGeocerca">
+
+      <p>
+        <strong>Distancia al centro:</strong>
+        {{ distanciaGeocerca | number:'1.0-1' }} metros
+      </p>
+
+      <p>
+        <strong>Estado:</strong>
+
+        <span
+          *ngIf="dentroGeocerca === true"
+          class="estado-dentro">
+          Dentro de la zona
+        </span>
+
+        <span
+          *ngIf="dentroGeocerca === false"
+          class="estado-fuera">
+          Fuera de la zona
+        </span>
+
+      </p>
+
+      <p class="nota">
+        La distancia se calcula mediante
+        la fórmula de Haversine.
+        Los resultados pueden variar
+        según la precisión del GPS.
+      </p>
+
+    </div>
+
+    <p *ngIf="!centroGeocerca" class="nota">
+      Todavía no has definido un centro.
+    </p>
+
+  </div>
+
+  <!-- MAPA LEAFLET + OPENSTREETMAP -->
+
+  <div class="seccion-mapa">
+
+    <h3>Mapa de ubicación</h3>
+
+    <p>
+      El marcador azul indica tu posición GPS
+      y el círculo azul representa su precisión.
+      La zona naranja muestra el geofencing.
+    </p>
+
+    <div
+      #contenedorMapa
+      class="mapa">
+    </div>
+
+    <div
+      *ngIf="!mapaVisible"
+      class="mapa-pendiente">
+      Obtén tu ubicación para mostrar el mapa.
+    </div>
+
+    <ion-button
+      *ngIf="mapaVisible"
+      expand="block"
+      fill="outline"
+      (click)="centrarMapa()">
+
+      Centrar mapa en mi ubicación
+
+    </ion-button>
+
+  </div>
+
+  <p class="nota">
+    Mapa proporcionado por OpenStreetMap
+    mediante la biblioteca Leaflet.
+    Se necesita conexión a Internet
+    para cargar las imágenes del mapa.
+  </p>
+
+  <!-- ACELERÓMETRO -->
+
+  <app-acelerometro></app-acelerometro>
+
+</ion-content>

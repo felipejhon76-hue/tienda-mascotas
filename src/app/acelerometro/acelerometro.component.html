@@ -1,0 +1,75 @@
+<div class="sensor">
+
+  <h3>Acelerómetro</h3>
+
+  <p>
+    Consulta la aceleración del dispositivo
+    en los ejes X, Y y Z.
+  </p>
+
+  <ion-button
+    *ngIf="!activo"
+    expand="block"
+    color="success"
+    [disabled]="iniciando"
+    (click)="iniciar()">
+    {{ iniciando ? 'Iniciando...' : 'Iniciar sensor' }}
+  </ion-button>
+
+  <ion-button
+    *ngIf="activo"
+    expand="block"
+    color="danger"
+    (click)="detener()">
+    Detener sensor
+  </ion-button>
+
+  <div *ngIf="iniciando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <p>
+    <strong>Estado:</strong>
+    {{ activo ? 'Activo' : 'Detenido' }}
+  </p>
+
+  <p>
+    <strong>Lecturas recibidas:</strong>
+    {{ lecturas }}
+  </p>
+
+  <p>{{ mensaje }}</p>
+
+  <p *ngIf="error" class="error">
+    {{ error }}
+  </p>
+
+  <div
+    *ngIf="ejeX !== null &&
+           ejeY !== null &&
+           ejeZ !== null"
+    class="valores">
+
+    <p>
+      <strong>Eje X:</strong>
+      {{ ejeX | number:'1.2-2' }} m/s²
+    </p>
+
+    <p>
+      <strong>Eje Y:</strong>
+      {{ ejeY | number:'1.2-2' }} m/s²
+    </p>
+
+    <p>
+      <strong>Eje Z:</strong>
+      {{ ejeZ | number:'1.2-2' }} m/s²
+    </p>
+
+  </div>
+
+  <p class="nota">
+    Los valores incluyen la gravedad cuando
+    el dispositivo proporciona esa medición.
+  </p>
+
+</div>
